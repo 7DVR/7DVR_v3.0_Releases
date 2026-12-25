@@ -3,6 +3,8 @@ Action,Set,Event,Expr,ValueSource,ClickMaxMs,HeldDefaultMs,Deadzone,Threshold,Hy
 # OpenXR Control Bindings CSV - Instructions,,,,,,,,,,
 # ============================================================,,,,,,,,,,
 # Blank lines and any line whose Action column starts with '#' are ignored.,,,,,,,,,,
+# Expr NONE = deliberately not assigned. Remaps made in the 7DVR Bindings tab are saved to this file's .user.csv twin,,,,,,,,,,
+#   (which replaces the rows of the actions it lists); this file itself is never changed by the game.,,,,,,,,,,
 #,,,,,,,,,,
 # Columns:,,,,,,,,,,
 #   Action        - name of the action reported via OnAction, or 'CUSTOM: <key combo>' (see below).,,,,,,,,,
@@ -19,7 +21,7 @@ Action,Set,Event,Expr,ValueSource,ClickMaxMs,HeldDefaultMs,Deadzone,Threshold,Hy
 #   Lets a term reference ANY OpenXR device feature reported for the device - not just the,,,,,,,,,,
 #   built-in CONTROL names above. Use this for hardware-specific features (e.g. Valve Index's,,,,,,,,,,
 #   GripForce). Run the game once with the controller connected and check the log for,,,,,,,,,,
-"#   ""device feature(s)"" entries to find the exact FeatureName and its type.",,,,,,,,,,
+#   'device feature(s)' entries to find the exact FeatureName and its type.,,,,,,,,,,
 #     FeatureName - the literal name reported in the log (e.g. GripForce).,,,,,,,,,,
 #     Kind        - Bool | Axis1D | Axis2D | Axis3D - matches the feature's reported type,,,,,,,,,,
 #                   (bool -> Bool, float -> Axis1D, Vector2 -> Axis2D, Vector3 -> Axis3D).,,,,,,,
@@ -74,6 +76,8 @@ Crouch,Gameplay,Down,R.Stick.Y<=-0.5,,,,,,,
 ,,,,,,,,,,
 Flashlight,Gameplay_Grips&Triggers,Down,R.GripForce:Axis1D.Held:1 & R.StickClick.Pressed,, ,,,0.25,,
 HonkHorn,Gameplay_Grips&Triggers,Down,L.GripForce:Axis1D.Held:1 & L.StickClick.Pressed,, ,,,0.25,,
+QuickMove,Gameplay_Grips&Triggers,Down,L.GripForce:Axis1D.Held:1 & R.PrimaryButton.Pressed,,,,,0.25,,Menus only: shift click on the laser target (quick move)
+StashContainer,Gameplay_Grips&Triggers,Down,L.GripForce:Axis1D.Held:1 & R.GripForce:Axis1D.Held:1 & R.PrimaryButton.Pressed,,,,,0.25,,Menus only: stash into the open container (backpack Move/Fill/Smart)
 Recalibrate,Gameplay_Grips&Triggers,Down,L.StickClick.Held:2000 & R.StickClick.Held:2000,,,,,,,
 ,,,,,,,,,,
 # Hotkeys via left-stick (d-pad style) + left grip held,,,,,,,,,,
@@ -83,8 +87,23 @@ Hotkey3_W,Gameplay_Grips&Triggers,Down,L.GripForce:Axis1D.Held:1 & L.Stick.Y>=0.
 Hotkey4_D,Gameplay_Grips&Triggers,Down,L.GripForce:Axis1D.Held:1 & L.Stick.X>=0.5 & R.PrimaryButton.Pressed,, ,,,0.25,,
 ,,,,,,,,,,
 # Optional Controls (not assigned),,,,,,,,,,
-PushToTalk,Gameplay,,,,,,,,,
-ToggleKeyboard,Gameplay,,,,,,,,,
+PushToTalk,Gameplay,Hold,NONE,,,,,,,Not assigned (NONE) - assign it in the 7DVR Bindings tab
+ToggleKeyboard,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - assign it in the 7DVR Bindings tab
+,,,,,,,,,,
+# Vanilla inputs with no default VR binding (assign them in the 7DVR Bindings tab),,,,,,,,,,
+QuickSwap,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Swap: quick swap to the previous held item
+QuickMenu,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Quick Menu
+Scoreboard,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Scoreboard (player list)
+DropItem,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Drop (held item)
+CharacterWindow,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Character window
+SkillsWindow,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Skills window
+QuestsWindow,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Quests window
+ChallengesWindow,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Challenges window
+Chat,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Chat
+CreativeMenu,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Creative menu (needs creative mode)
+ToolbeltPagePrev,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla toolbelt page back
+ToolbeltPageNext,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla toolbelt page forward
+ToggleHUD,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Switch HUD (hide or show the HUD)
 ,,,,,,,,,,
 # === Southpaw (from /actions/SouthpawMain) ===,, , , , ,, , ,,
 Move,Southpaw,Hold,R.Stick.Mag>=0.15,R.Stick,,,0.15,,,
@@ -112,6 +131,8 @@ Crouch,Southpaw,Down,L.Stick.Y<=-0.5,,,,,,,
 ,,,,,,,,,,
 Flashlight,Southpaw_Grips&Triggers,Down,L.GripForce:Axis1D.Held:1 & L.StickClick.Pressed,, ,,,0.25,,
 HonkHorn,Southpaw_Grips&Triggers,Down,R.GripForce:Axis1D.Held:1 & R.StickClick.Pressed,, ,,,0.25,,
+QuickMove,Southpaw_Grips&Triggers,Down,R.GripForce:Axis1D.Held:1 & L.PrimaryButton.Pressed,,,,,0.25,,
+StashContainer,Southpaw_Grips&Triggers,Down,R.GripForce:Axis1D.Held:1 & L.GripForce:Axis1D.Held:1 & L.PrimaryButton.Pressed,,,,,0.25,,
 Recalibrate,Southpaw_Grips&Triggers,Down,L.StickClick.Held:2000 & R.StickClick.Held:2000,,,,,,,
 ,,,,,,,,,,
 # Hotkeys via right-stick (d-pad style) + right grip held,,,,,,,,,,
@@ -121,8 +142,22 @@ Hotkey3_W,Southpaw_Grips&Triggers,Down,R.GripForce:Axis1D.Held:1 & R.Stick.Y>=0.
 Hotkey4_D,Southpaw_Grips&Triggers,Down,R.GripForce:Axis1D.Held:1 & R.Stick.X>=0.5 & L.PrimaryButton.Pressed,, ,,,0.25,,
 ,,,,,,,,,,
 # Optional Controls (not assigned),,,,,,,,,,
-PushToTalk,Southpaw,,,,,,,,,
-ToggleKeyboard,Southpaw,,,,,,,,,
+PushToTalk,Southpaw,Hold,NONE,,,,,,,Not assigned (NONE)
+ToggleKeyboard,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+,,,,,,,,,,
+QuickSwap,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+QuickMenu,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+Scoreboard,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+DropItem,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+CharacterWindow,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+SkillsWindow,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+QuestsWindow,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+ChallengesWindow,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+Chat,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+CreativeMenu,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+ToolbeltPagePrev,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+ToolbeltPageNext,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+ToggleHUD,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
 ,,,,,,,,,,
 # === Default (from /actions/default) ===,, , , , ,, , ,,
 InteractUILeftClick_LeftController,Default,Down,L.Trigger.Pressed,,,,,,,

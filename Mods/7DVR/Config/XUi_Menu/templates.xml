@@ -52,14 +52,19 @@
 		     Button-controlled one, so OnPress subscriptions silently attach to the wrong node.
 		     Hover appearance (background/border/font color) already comes for free from
 		     labeledbutton's own btn_hovered binding - no extra controller needed here, unlike
-		     vr_options_combo above. tooltip_key is forwarded straight to labeledbutton/the
-		     generic XUiView tooltip mechanism; pass one in once a localization key exists.
+		     vr_options_combo above. The row itself is a XUiC_VROptionHover, so caption_key and
+		     tooltip_key show in the description panel on the right like for every other option,
+		     also while the button is grayed out (no floating tooltip). The button lies
+		     one depth above the row, so it still gets the clicks.
 		     Usage example:
-		         <vr_options_button name="btnReloadControlsCSV" caption_key="btnReloadControlsCSV" /> -->
-		<vr_options_button name="" caption_key="" tooltip_key="" width="320" height="32" enabled="true" visible="true">
-			<rect name="${name}_row" width="1150" height="45" visible="${visible}">
-				<labeledbutton name="${name}" pos="0,-7" width="${width}" height="${height}"
-						font_size="28" caption_key="${caption_key}" tooltip_key="${tooltip_key}" enabled="${enabled}" upper_case="false" />
+		         <vr_options_button name="btnAdjustHands" caption_key="btnAdjustHands" /> -->
+		<vr_options_button name="" caption_key="" tooltip_key="" pos="0,0" row_width="1150" row_height="45"
+				button_pos="0,-7" width="320" height="32" font_size="28" enabled="true" visible="true">
+			<rect name="${name}_row" pos="${pos}" width="${row_width}" height="${row_height}" visible="${visible}" on_hover="true"
+					controller="_7DaysVR.VRCore.UI.XUiC_VROptionHover, 7DaysVR, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null"
+					caption="${caption_key}" description="${tooltip_key}">
+				<labeledbutton name="${name}" pos="${button_pos}" width="${width}" height="${height}"
+						font_size="${font_size}" caption_key="${caption_key}" enabled="${enabled}" upper_case="false" />
 			</rect>
 		</vr_options_button>
 

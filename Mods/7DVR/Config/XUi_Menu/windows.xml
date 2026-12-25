@@ -10,6 +10,43 @@
 		<pagingheader_button name="VR" text_key="xuiVROptions" />
 	</insertBefore>
 
+	<!-- ups-video-1130: VR upscaler rows in Options > Video, right below the vanilla Upscaler row (which stays locked
+	     to Off in VR). VR players only: Patches\HarmonyPatcher.cs VRVideoUpscalerOptions binds them to the 7DVR config
+	     (applied with the window's Apply button, live) and hides them for flat players. -->
+	<insertAfter xpath="/windows/window[@name='optionsVideo']//options_combo_custom[@name='Upscaler']">
+		<options_combo_custom name_localization_prefix="xuiOptionsVideo" name="VRUpscaler" prefname="" type="ComboBoxList`1[System.String]" values="Off,FSR3,DLSS" localization_prefix="xuiOptionsVideoUpscaler" value_wrap="false" apply_defaults="false" />
+		<options_combo_custom name_localization_prefix="xuiOptionsVideo" name="VRRenderScale" prefname="" type="ComboBoxInt" value_min="33" value_max="100" value_increment="1" value_wrap="false" apply_defaults="false" />
+		<!-- Shown instead of the row above while DLSS is selected: only DLSS's own steps, one mark each -->
+		<options_combo_custom name_localization_prefix="xuiOptionsVideo" name="VRRenderScaleDLSS" prefname="" type="ComboBoxList`1[System.String]" values="33,50,59,67,83,100" value_wrap="false" apply_defaults="false" />
+		<options_combo_custom name_localization_prefix="xuiOptionsVideo" name="VRSharpness" prefname="" type="ComboBoxInt" value_min="0" value_max="100" value_increment="5" value_wrap="false" apply_defaults="false" />
+		<options_combo_custom name_localization_prefix="xuiOptionsVideo" name="VRTextureSharpness" prefname="" type="ComboBoxInt" value_min="0" value_max="200" value_increment="5" value_wrap="false" apply_defaults="false" />
+	</insertAfter>
+
+	<!-- ups-flat-1201 (upscalers phase 2): finer upscaler rows for FLAT (non-VR) players, right after vanilla's FSR/DLSS
+	     Preset row and with its visibility binding (shown only when the game's Upscaler is FSR3 or DLSS).
+	     Patches\HarmonyPatcher.cs FlatVideoUpscalerOptions binds them to the 7DVR config and hides them for VR players.
+	     Render Scale shows the % of the chosen preset until the player moves it. -->
+	<insertAfter xpath="/windows/window[@name='optionsVideo']//rect[@name='upscaler_mode_fsr']">
+		<rect name="upscaler_mode_fsr_flat_scale" visible="{% upscaler_mode == 'FSR3' }">
+			<options_combo_custom name_localization_prefix="xuiOptionsVideo" name="FlatRenderScale" prefname="" type="ComboBoxInt" value_min="33" value_max="100" value_increment="1" value_wrap="false" apply_defaults="false" />
+		</rect>
+		<rect name="upscaler_mode_dlss_flat_scale" visible="{% upscaler_mode == 'DLSS' }">
+			<options_combo_custom name_localization_prefix="xuiOptionsVideo" name="FlatRenderScaleDLSS" prefname="" type="ComboBoxList`1[System.String]" values="33,50,59,67,83,100" value_wrap="false" apply_defaults="false" />
+		</rect>
+		<rect name="upscaler_mode_fsr_flat_tex" visible="{% upscaler_mode == 'FSR3' or upscaler_mode == 'DLSS' }">
+			<options_combo_custom name_localization_prefix="xuiOptionsVideo" name="FlatTextureSharpness" prefname="" type="ComboBoxInt" value_min="0" value_max="200" value_increment="5" value_wrap="false" apply_defaults="false" />
+		</rect>
+	</insertAfter>
+
+
+	<!-- Loading screen tips: room for VR button names ("R Trigger") next to the tip number, where the game only fits a
+	     mouse icon. Patches\ContextHelpBindingsPatch.cs supplies the names. -->
+	<set xpath="/windows/window[@name='loadingScreen']//label[@name='lblTitle']/@anchor_right">#cam,1,-440</set>
+	<set xpath="/windows/window[@name='loadingScreen']//label[@name='lblLeft']/@anchor_left">#cam,1,-420</set>
+	<set xpath="/windows/window[@name='loadingScreen']//label[@name='lblLeft']/@anchor_right">#cam,1,-260</set>
+	<set xpath="/windows/window[@name='loadingScreen']//label[@name='lblIndex']/@anchor_left">#cam,1,-260</set>
+	<set xpath="/windows/window[@name='loadingScreen']//label[@name='lblIndex']/@anchor_right">#cam,1,-180</set>
+	<set xpath="/windows/window[@name='loadingScreen']//label[@name='lblRight']/@anchor_left">#cam,1,-180</set>
 
 	<!-- ─────────────────────────────────────────────────────────────────────────
 	     APPEND ALL VR WINDOWS TO THE MAIN WINDOWS LIST
@@ -33,11 +70,12 @@
 		     ────────────────────────────────────────────────────────────────────-->
 		<window name="VROptions" anchor="Top" pos="0,-88" width="1800" height="820" depth="10" cursor_area="true">
 
-			<!-- Tab selector — drives the 9 VR option tabs -->
+			<!-- Tab selector — drives the 8 VR option tabs -->
 			<rect name="tabs" controller="TabSelector" pos="0,0" height="700"
 					select_tab_contents_on_open="true" use_page_buttons="true">
 
-				<!-- Tab button bar (up to 10 slots; we use 9) -->
+				<!-- Tab button bar (vanilla options_tabbuttonsbar has exactly 10 slots; 8 are used, two are free.
+				     An 11th tab would need a custom tab bar.) -->
 				<options_tabbuttonsbar />
 
 				<!-- Content area: 1200 px wide, offset to left edge of 1800 px window -->
@@ -90,6 +128,12 @@
 									<grid pos="8,-20" cols="1" cell_width="1150" cell_height="45"
 											repeat_content="false" arrangement="horizontal">
 
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="DesktopMirrorMode"
+												type="ComboBoxList`1[System.String]" values="Right Eye, Left Eye, None" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="SpectatorSmoothing"
+												type="ComboBoxFloat" value_min="0" value_max="0.5" value_increment="0.01" format_string="0.00 's'" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="SpectatorFOV"
+												type="ComboBoxFloat" value_min="40" value_max="110" value_increment="1" format_string="0 'deg'" />
 										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="BodyVisible"
 												type="ComboBoxBool" localization_prefix="xuiComboYesNo" />
 										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="HeadVisible"
@@ -117,7 +161,7 @@
 												value_min="0.05" value_max="0.90" value_increment="0.05" format_string="0%" />
 										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="DynamicObjectQualityTargetFPS"
 												type="ComboBoxInt"
-												value_min="0" value_max="120" value_increment="1" />
+												value_min="10" value_max="120" value_increment="1" />
 
 									</grid>
 								</scrollview>
@@ -127,7 +171,7 @@
 
 
 						<!-- ═══════════════════════════════════════════════════════
-						     TAB 3 — CONTROL
+						     TAB 3 — GAMEPLAY
 						     Turning, locomotion, hotkeys, handedness, and misc
 						     controller settings.
 						     ═══════════════════════════════════════════════════════ -->
@@ -155,6 +199,8 @@
 										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="ToggleRun"
 												type="ComboBoxList`1[System.String]"
 												values="Off, Run Until Stop, Always Run" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="VehicleSeatSelect"
+												type="ComboBoxBool" localization_prefix="xuiComboOnOff" />
 										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="MenuActionHotkeysMode"
 												type="ComboBoxList`1[System.String]"
 												values="Disabled, Hotkey Only, Click then Hotkey" />
@@ -170,6 +216,30 @@
 										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="LeftHandedControlMode"
 												type="ComboBoxList`1[System.String]"
 												values="Mirror All, Mirror Grips/Triggers Only, No Changes" />
+										<!-- Hidden until t4 flight/pickup is built: <vr_options_combo name_localization_prefix="xuiOptionsControls" name="ThrowingEnabled" type="ComboBoxBool" localization_prefix="xuiComboOnOff" /> -->
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="PhysicalBowsEnabled"
+												type="ComboBoxBool" localization_prefix="xuiComboOnOff" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="PhysicalADSEnabled"
+												type="ComboBoxBool" localization_prefix="xuiComboOnOff" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="WeaponRecoilOnGun"
+												type="ComboBoxBool" localization_prefix="xuiComboOnOff" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="ADSVisuals"
+												type="ComboBoxList`1[System.String]"
+												values="Off, Glow, Particles, Glow + Particles" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="BowAimAid"
+												type="ComboBoxList`1[System.String]"
+												values="Trajectory Arc, None" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="BowPowerMeter"
+												type="ComboBoxBool" localization_prefix="xuiComboOnOff" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="ScopeQuality"
+												type="ComboBoxList`1[System.String]"
+												values="Low, Medium, High" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="ScopeSmoothing"
+												type="ComboBoxFloat"
+												value_min="0" value_max="100" value_increment="5" format_string="0" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="ControllerSmoothing"
+												type="ComboBoxFloat"
+												value_min="0" value_max="100" value_increment="5" format_string="0" />
 										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="VehicleTurnSpeed"
 												type="ComboBoxFloat"
 												value_min="0.1" value_max="1.0" value_increment="0.1" format_string="0.0" />
@@ -184,21 +254,29 @@
 										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="ClickDeadzoneRadius"
 												type="ComboBoxFloat"
 												value_min="0" value_max="50" value_increment="5" format_string="0" />
-										<vr_options_button name="btnReloadControlsCSV" caption_key="btnReloadControlsCSV" />
 
 									</grid>
 								</scrollview>
 							</rect>
 						</rect>
-						<!-- END Control -->
+						<!-- END Gameplay -->
 
 
 						<!-- ═══════════════════════════════════════════════════════
-						     TAB 4 — HANDS
-						     Weapon pointer, laser/pointer color, and hand/item
-						     position adjustment buttons.
+						     TAB 4 — CUSTOMIZE
+						     Three big buttons (UI layout, held items, vehicle seat),
+						     laser colors, laser during gameplay, cursor size.
 						     ═══════════════════════════════════════════════════════ -->
 						<rect controller="TabSelectorTab" tab_key="xui7DVRUISettings">
+
+							<rect name="bigButtons" pos="8,-15" width="1150" height="180">
+								<vr_options_button name="btnEditHudLayout" pos="0,0" row_height="54" button_pos="0,0" width="1150" height="54" font_size="32"
+										caption_key="btnEditHudLayout" tooltip_key="btnEditHudLayoutTooltip" />
+								<vr_options_button name="btnAdjustHands" pos="0,-62" row_height="54" button_pos="0,0" width="1150" height="54" font_size="32"
+										caption_key="btnAdjustHands" tooltip_key="btnAdjustHandsTooltip" />
+								<vr_options_button name="btnAdjustVehicleHead" pos="0,-124" row_height="54" button_pos="0,0" width="1150" height="54" font_size="32"
+										caption_key="btnAdjustVehicleHead" tooltip_key="btnAdjustVehicleHeadTooltip" />
+							</rect>
 
 							<!-- Pointer colors: two full RGBA color pickers side by side, replacing
 							     the old 8 separate R/G/B/A combos. This is vanilla's sign-painting
@@ -211,14 +289,14 @@
 							     gotcha noted elsewhere in this file). Sits above the scrollarea, not
 							     inside the grid, since it's much taller than a 45px row and needs to
 							     be two-wide rather than stacked. -->
-							<rect name="pointerColors" pos="8,-20" width="1150" height="400">
-								<label pos="0,0" width="320" height="30" font_size="26" justify="left" pivot="left"
+							<rect name="pointerColors" pos="8,-215" width="1150" height="400">
+								<label pos="0,0" width="400" height="30" font_size="26" justify="left" pivot="left"
 										text_key="xuiOptionsControlsWorldPointerColor" color="[white]" />
 								<rect name="WorldPointerColorPicker" pos="0,-40">
 									<advanced_color_picker edit_alpha="true" cursor_radius="10" />
 								</rect>
 
-								<label pos="420,0" width="320" height="30" font_size="26" justify="left" pivot="left"
+								<label pos="420,0" width="400" height="30" font_size="26" justify="left" pivot="left"
 										text_key="xuiOptionsControlsMenuPointerColor" color="[white]" />
 								<rect name="MenuPointerColorPicker" pos="420,-40">
 									<advanced_color_picker edit_alpha="true" cursor_radius="10" />
@@ -226,7 +304,7 @@
 							</rect>
 							<!-- END pointerColors -->
 
-							<rect name="scrollarea" pos="0,-400" width="1200" height="350"
+							<rect name="scrollarea" pos="0,-590" width="1200" height="160"
 									on_scroll="true" gamepad_selectable="false" snap="false">
 								<options_scrollbar />
 								<scrollview clippingsoftness="0,10"
@@ -241,61 +319,176 @@
 												value_min="0.0" value_max="2.0" value_increment="0.1" format_string="0%" />
 
 									</grid>
-
-									<!-- Offhand buttons in the left column, mainhand buttons in the right -
-									     arrangement="vertical" with rows="4" fills column-major (first 4
-									     items down column 1, next 4 down column 2), so the existing
-									     left-then-right button order doesn't need to change, just how the
-									     grid lays them out. -->
-									<grid pos="8,-130" cols="2" rows="4" cell_width="565" cell_height="45"
-											repeat_content="false" arrangement="vertical">
-
-										<vr_options_button name="btnAdjustLeftItem"  caption_key="btnAdjustLeftItem"  />
-										<vr_options_button name="btnAdjustLeftLaser" caption_key="btnAdjustLeftLaser" />
-										<vr_options_button name="btnAdjustLeftHand"  caption_key="btnAdjustLeftHand"  />
-										<vr_options_button name="btnResetLeftHand"   caption_key="btnResetLeftHand"   />
-										<vr_options_button name="btnAdjustRightItem"  caption_key="btnAdjustRightItem"  />
-										<vr_options_button name="btnAdjustRightLaser" caption_key="btnAdjustRightLaser" />
-										<vr_options_button name="btnAdjustRightHand"  caption_key="btnAdjustRightHand"  />
-										<vr_options_button name="btnResetRightHand"   caption_key="btnResetRightHand"   />
-
-									</grid>
 								</scrollview>
 							</rect>
 						</rect>
-						<!-- END Hands -->
+						<!-- END Customize -->
 
 
 						<!-- ═══════════════════════════════════════════════════════
-						     TAB 5 — UI / SHARDS
-						     Super-shard system toggle, UI layout mode, and shard
-						     reset button.
+						     TAB 6 — CONTROLLERS  (replaced the old static Controls Map tab)
+						     XUiC_7DVRBindings. Three views, switched by the three buttons on the left:
+						       Overview      - the live controls card (ControlsCard: picture + what every button does now)
+						       Remap Buttons - category buttons, a paged action list, then the selected action's
+						                       binding slots (everything inside "bindEditor")
+						       Sensitivity   - per hand press points and stick thresholds with live meters ("bindSens")
+						     Captions and texts are set from C#; ids must match XUiC_7DVRBindings.
 						     ═══════════════════════════════════════════════════════ -->
-						<rect controller="TabSelectorTab" tab_key="xuiShards">
-							<rect name="scrollarea" width="1200" height="750"
-									on_scroll="true" gamepad_selectable="false" snap="false">
-								<options_scrollbar />
-								<scrollview clippingsoftness="0,10"
-										anchor_top="#parent,1,0" anchor_bottom="buttons,1,10">
-									<grid pos="8,-20" cols="1" cell_width="1150" cell_height="45"
-											repeat_content="false" arrangement="horizontal">
+						<rect controller="TabSelectorTab" tab_key="xui7DVRBindings">
+							<rect name="bindingsRoot" width="1200" height="661"
+									controller="_7DaysVR.VRCore.UI.XUiC_7DVRBindings, 7DaysVR, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
 
-										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="UseSuperShards"
-												type="ComboBoxBool" localization_prefix="xuiComboYesNo" />
-										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="UIMode"
-												type="ComboBoxList`1[System.String]"
-												values="Float, Wrist, Both, Mixed, Mixed (District Zero), Mixed (Darkness Falls), Mixed (War3zuk), Mixed (Asia Mod), Mixed (Afterlife), None" />
-										<vr_options_button name="btnResetShards" caption_key="btnResetShards" />
+								<!-- Left column: the three views, the open one in red, each with a line on what it is for. Right: the view itself.
+								     The card (16:9) uses the space of the description panel and below the other pages; XUiC_7DVROptions hides that
+								     panel's separator line while this tab is open. -->
+								<labeledbutton name="bindViewOverview" pos="0,-5" width="370" height="80" font_size="28" caption_key="xuiBindViewOverview"
+										selectable="true" bg_color_selected="160,14,16,255" />
+								<label name="bindViewOverviewAbout" pos="4,-93" width="362" height="100" font_size="22" justify="left" color="[lightGrey]" text_key="xuiBindViewOverviewAbout" />
+								<labeledbutton name="bindViewEdit" pos="0,-205" width="370" height="80" font_size="28" caption_key="xuiBindViewEdit"
+										selectable="true" bg_color_selected="160,14,16,255" />
+								<label name="bindViewEditAbout" pos="4,-293" width="362" height="100" font_size="22" justify="left" color="[lightGrey]" text_key="xuiBindViewEditAbout" />
+								<labeledbutton name="bindViewSens" pos="0,-405" width="370" height="80" font_size="28" caption_key="xuiBindViewSens"
+										selectable="true" bg_color_selected="160,14,16,255" />
+								<label name="bindViewSensAbout" pos="4,-493" width="362" height="190" font_size="22" justify="left" color="[lightGrey]" text_key="xuiBindViewSensAbout" />
+								<texture name="bindCard" pos="390,-5" width="1400" height="788" visible="false" />
 
-									</grid>
-								</scrollview>
+								<rect name="bindEditor" pos="390,0" width="1200" height="661">
+								<!-- Categories (action sets) -->
+								<labeledbutton name="bindCat0" pos="0,-5"   width="225" height="36" font_size="24" />
+								<labeledbutton name="bindCat1" pos="232,-5" width="225" height="36" font_size="24" />
+								<labeledbutton name="bindCat2" pos="464,-5" width="225" height="36" font_size="24" />
+								<labeledbutton name="bindCat3" pos="696,-5" width="225" height="36" font_size="24" />
+
+								<!-- Action list: button = action name, label = its current bindings -->
+								<labeledbutton name="bindRow0" pos="0,-48"  width="360" height="36" font_size="24" />
+								<label name="bindRowLbl0" pos="375,-66"  width="775" height="30" font_size="24" justify="left" pivot="left" color="[white]" />
+								<labeledbutton name="bindRow1" pos="0,-90"  width="360" height="36" font_size="24" />
+								<label name="bindRowLbl1" pos="375,-108" width="775" height="30" font_size="24" justify="left" pivot="left" color="[white]" />
+								<labeledbutton name="bindRow2" pos="0,-132" width="360" height="36" font_size="24" />
+								<label name="bindRowLbl2" pos="375,-150" width="775" height="30" font_size="24" justify="left" pivot="left" color="[white]" />
+								<labeledbutton name="bindRow3" pos="0,-174" width="360" height="36" font_size="24" />
+								<label name="bindRowLbl3" pos="375,-192" width="775" height="30" font_size="24" justify="left" pivot="left" color="[white]" />
+								<labeledbutton name="bindRow4" pos="0,-216" width="360" height="36" font_size="24" />
+								<label name="bindRowLbl4" pos="375,-234" width="775" height="30" font_size="24" justify="left" pivot="left" color="[white]" />
+								<labeledbutton name="bindRow5" pos="0,-258" width="360" height="36" font_size="24" />
+								<label name="bindRowLbl5" pos="375,-276" width="775" height="30" font_size="24" justify="left" pivot="left" color="[white]" />
+
+								<!-- Paging and Reset All -->
+								<labeledbutton name="bindPrev" pos="0,-302"   width="120" height="36" font_size="26" caption="&lt;" />
+								<label name="bindPageLbl" pos="130,-320" width="200" height="30" font_size="24" justify="center" pivot="left" color="[white]" />
+								<labeledbutton name="bindNext" pos="340,-302" width="120" height="36" font_size="26" caption="&gt;" />
+								<labeledbutton name="bindNewCustom" pos="470,-302" width="310" height="36" font_size="24" caption_key="xuiBindCustomNew" />
+								<labeledbutton name="bindResetAll" pos="790,-302" width="360" height="36" font_size="24" caption_key="xuiBindResetAll" />
+
+								<!-- Selected action -->
+								<sprite name="bindSeparator" pos="0,-345" width="1150" height="2" sprite="menu_empty" type="sliced" color="[darkGrey]" fillcenter="true" />
+								<label name="bindTitle"  pos="0,-368" width="1150" height="30" font_size="28" justify="left" pivot="left" color="[white]" />
+								<label name="bindStatus" pos="0,-400" width="1150" height="30" font_size="24" justify="left" pivot="left" color="255,255,0,255" />
+
+								<label name="bindSlotLbl0" pos="0,-436" width="700" height="30" font_size="24" justify="left" pivot="left" color="[white]" />
+								<labeledbutton name="bindSlotAssign0" pos="720,-418" width="210" height="36" font_size="24" caption_key="xuiBindAssign" />
+								<labeledbutton name="bindSlotClear0"  pos="940,-418" width="210" height="36" font_size="24" caption_key="xuiBindClear" />
+								<label name="bindSlotLbl1" pos="0,-476" width="700" height="30" font_size="24" justify="left" pivot="left" color="[white]" />
+								<labeledbutton name="bindSlotAssign1" pos="720,-458" width="210" height="36" font_size="24" caption_key="xuiBindAssign" />
+								<labeledbutton name="bindSlotClear1"  pos="940,-458" width="210" height="36" font_size="24" caption_key="xuiBindClear" />
+								<label name="bindSlotLbl2" pos="0,-516" width="700" height="30" font_size="24" justify="left" pivot="left" color="[white]" />
+								<labeledbutton name="bindSlotAssign2" pos="720,-498" width="210" height="36" font_size="24" caption_key="xuiBindAssign" />
+								<labeledbutton name="bindSlotClear2"  pos="940,-498" width="210" height="36" font_size="24" caption_key="xuiBindClear" />
+								<label name="bindSlotLbl3" pos="0,-556" width="700" height="30" font_size="24" justify="left" pivot="left" color="[white]" />
+								<labeledbutton name="bindSlotAssign3" pos="720,-538" width="210" height="36" font_size="24" caption_key="xuiBindAssign" />
+								<labeledbutton name="bindSlotClear3"  pos="940,-538" width="210" height="36" font_size="24" caption_key="xuiBindClear" />
+
+								<labeledbutton name="bindAdd"         pos="0,-586"   width="360" height="36" font_size="24" caption_key="xuiBindAdd" />
+								<labeledbutton name="bindResetAction" pos="370,-586" width="360" height="36" font_size="24" caption_key="xuiBindResetAction" />
+								<!-- Same row, shown instead of Add/Reset while a conflict or a confirm-or-revert is pending -->
+								<labeledbutton name="bindConflictSwap"  pos="0,-586"   width="280" height="36" font_size="24" caption_key="xuiBindConflictSwap" />
+								<labeledbutton name="bindConflictClear" pos="290,-586" width="280" height="36" font_size="24" caption_key="xuiBindConflictClear" />
+								<labeledbutton name="bindConflictKeep"  pos="580,-586" width="280" height="36" font_size="24" caption_key="xuiBindConflictKeep" />
+								<labeledbutton name="bindCancel"        pos="870,-586" width="280" height="36" font_size="24" caption_key="xuiBindCancel" />
+								<labeledbutton name="bindConfirm"       pos="0,-586"   width="560" height="36" font_size="24" caption_key="xuiBindConfirmKeep" />
+
+								<!-- New custom action panel (keyboard key combo for other mods), shown instead of the slot rows -->
+								<label name="bindCustNameLbl" pos="0,-436" width="200" height="30" font_size="24" justify="left" pivot="left" color="[white]" text_key="xuiBindCustomName" visible="false" />
+								<textfield name="bindCustName" pos="210,-418" width="700" height="36" font_size="24" character_limit="40" validation="none" bordercolor="64,64,64,255" justify="left" visible="false" />
+								<label name="bindCustKeyLbl" pos="0,-476" width="530" height="30" font_size="24" justify="left" pivot="left" color="[white]" visible="false" />
+								<labeledbutton name="bindCustPick"  pos="540,-458"  width="200" height="36" font_size="24" caption_key="xuiBindCustomPick" visible="false" />
+								<labeledbutton name="bindCustCtrl"  pos="750,-458"  width="125" height="36" font_size="24" visible="false" />
+								<labeledbutton name="bindCustAlt"   pos="885,-458"  width="125" height="36" font_size="24" visible="false" />
+								<labeledbutton name="bindCustShift" pos="1020,-458" width="130" height="36" font_size="24" visible="false" />
+								<labeledbutton name="bindCustSet"   pos="0,-498"    width="740" height="36" font_size="24" visible="false" />
+								<labeledbutton name="bindCustCreate" pos="0,-586"   width="280" height="36" font_size="24" caption_key="xuiBindCustomCreate" visible="false" />
+								<labeledbutton name="bindCustCancel" pos="290,-586" width="280" height="36" font_size="24" caption_key="xuiBindCancel" visible="false" />
+								<label name="bindEscapeHint" pos="0,-645" width="1150" height="26" font_size="20" justify="left" pivot="left" color="[lightGrey]" text_key="xuiBindEscapeHint" />
+								</rect>
+								<!-- END bindEditor -->
+								<!-- Sensitivity view: per hand trigger / grip press point, stick movement deadzone, stick direction threshold,
+								     each with a live meter (fill = how far it is pushed now, red marker = the press point) and - / value / + -->
+								<rect name="bindSens" pos="390,0" width="1200" height="661" visible="false">
+								<label name="bindSensHdrL" pos="0,-60" width="565" height="30" font_size="24" justify="center" pivot="left" color="[lightGrey]" text_key="xuiSensLeft" />
+								<label name="bindSensHdrR" pos="590,-60" width="565" height="30" font_size="24" justify="center" pivot="left" color="[lightGrey]" text_key="xuiSensRight" />
+								<label name="bindSensTitle0" pos="0,-95" width="1150" height="30" font_size="26" justify="left" pivot="left" color="[white]" />
+								<sprite name="bindSensBg0L" depth="2" pos="0,-121" width="330" height="30" sprite="menu_empty" type="sliced" color="40,40,40,255" fillcenter="true" />
+								<sprite name="bindSensFill0L" depth="3" pos="0,-121" width="330" height="30" sprite="menu_empty" type="filled" filldirection="horizontal" fillspritepad="true" fill="0" color="[lightGrey]" />
+								<sprite name="bindSensMark0L" depth="4" pos="0,-116" width="4" height="40" sprite="menu_empty" type="sliced" color="228,18,21,255" fillcenter="true" />
+								<labeledbutton name="bindSensMinus0L" pos="345,-118" width="55" height="36" font_size="26" caption="-" />
+								<labeledbutton name="bindSensValue0L" pos="405,-118" width="100" height="36" font_size="22" />
+								<labeledbutton name="bindSensPlus0L" pos="510,-118" width="55" height="36" font_size="26" caption="+" />
+								<sprite name="bindSensBg0R" depth="2" pos="590,-121" width="330" height="30" sprite="menu_empty" type="sliced" color="40,40,40,255" fillcenter="true" />
+								<sprite name="bindSensFill0R" depth="3" pos="590,-121" width="330" height="30" sprite="menu_empty" type="filled" filldirection="horizontal" fillspritepad="true" fill="0" color="[lightGrey]" />
+								<sprite name="bindSensMark0R" depth="4" pos="590,-116" width="4" height="40" sprite="menu_empty" type="sliced" color="228,18,21,255" fillcenter="true" />
+								<labeledbutton name="bindSensMinus0R" pos="935,-118" width="55" height="36" font_size="26" caption="-" />
+								<labeledbutton name="bindSensValue0R" pos="995,-118" width="100" height="36" font_size="22" />
+								<labeledbutton name="bindSensPlus0R" pos="1100,-118" width="55" height="36" font_size="26" caption="+" />
+								<label name="bindSensTitle1" pos="0,-210" width="1150" height="30" font_size="26" justify="left" pivot="left" color="[white]" />
+								<sprite name="bindSensBg1L" depth="2" pos="0,-236" width="330" height="30" sprite="menu_empty" type="sliced" color="40,40,40,255" fillcenter="true" />
+								<sprite name="bindSensFill1L" depth="3" pos="0,-236" width="330" height="30" sprite="menu_empty" type="filled" filldirection="horizontal" fillspritepad="true" fill="0" color="[lightGrey]" />
+								<sprite name="bindSensMark1L" depth="4" pos="0,-231" width="4" height="40" sprite="menu_empty" type="sliced" color="228,18,21,255" fillcenter="true" />
+								<labeledbutton name="bindSensMinus1L" pos="345,-233" width="55" height="36" font_size="26" caption="-" />
+								<labeledbutton name="bindSensValue1L" pos="405,-233" width="100" height="36" font_size="22" />
+								<labeledbutton name="bindSensPlus1L" pos="510,-233" width="55" height="36" font_size="26" caption="+" />
+								<sprite name="bindSensBg1R" depth="2" pos="590,-236" width="330" height="30" sprite="menu_empty" type="sliced" color="40,40,40,255" fillcenter="true" />
+								<sprite name="bindSensFill1R" depth="3" pos="590,-236" width="330" height="30" sprite="menu_empty" type="filled" filldirection="horizontal" fillspritepad="true" fill="0" color="[lightGrey]" />
+								<sprite name="bindSensMark1R" depth="4" pos="590,-231" width="4" height="40" sprite="menu_empty" type="sliced" color="228,18,21,255" fillcenter="true" />
+								<labeledbutton name="bindSensMinus1R" pos="935,-233" width="55" height="36" font_size="26" caption="-" />
+								<labeledbutton name="bindSensValue1R" pos="995,-233" width="100" height="36" font_size="22" />
+								<labeledbutton name="bindSensPlus1R" pos="1100,-233" width="55" height="36" font_size="26" caption="+" />
+								<label name="bindSensTitle2" pos="0,-325" width="1150" height="30" font_size="26" justify="left" pivot="left" color="[white]" />
+								<sprite name="bindSensBg2L" depth="2" pos="0,-351" width="330" height="30" sprite="menu_empty" type="sliced" color="40,40,40,255" fillcenter="true" />
+								<sprite name="bindSensFill2L" depth="3" pos="0,-351" width="330" height="30" sprite="menu_empty" type="filled" filldirection="horizontal" fillspritepad="true" fill="0" color="[lightGrey]" />
+								<sprite name="bindSensMark2L" depth="4" pos="0,-346" width="4" height="40" sprite="menu_empty" type="sliced" color="228,18,21,255" fillcenter="true" />
+								<labeledbutton name="bindSensMinus2L" pos="345,-348" width="55" height="36" font_size="26" caption="-" />
+								<labeledbutton name="bindSensValue2L" pos="405,-348" width="100" height="36" font_size="22" />
+								<labeledbutton name="bindSensPlus2L" pos="510,-348" width="55" height="36" font_size="26" caption="+" />
+								<sprite name="bindSensBg2R" depth="2" pos="590,-351" width="330" height="30" sprite="menu_empty" type="sliced" color="40,40,40,255" fillcenter="true" />
+								<sprite name="bindSensFill2R" depth="3" pos="590,-351" width="330" height="30" sprite="menu_empty" type="filled" filldirection="horizontal" fillspritepad="true" fill="0" color="[lightGrey]" />
+								<sprite name="bindSensMark2R" depth="4" pos="590,-346" width="4" height="40" sprite="menu_empty" type="sliced" color="228,18,21,255" fillcenter="true" />
+								<labeledbutton name="bindSensMinus2R" pos="935,-348" width="55" height="36" font_size="26" caption="-" />
+								<labeledbutton name="bindSensValue2R" pos="995,-348" width="100" height="36" font_size="22" />
+								<labeledbutton name="bindSensPlus2R" pos="1100,-348" width="55" height="36" font_size="26" caption="+" />
+								<label name="bindSensTitle3" pos="0,-440" width="1150" height="30" font_size="26" justify="left" pivot="left" color="[white]" />
+								<sprite name="bindSensBg3L" depth="2" pos="0,-466" width="330" height="30" sprite="menu_empty" type="sliced" color="40,40,40,255" fillcenter="true" />
+								<sprite name="bindSensFill3L" depth="3" pos="0,-466" width="330" height="30" sprite="menu_empty" type="filled" filldirection="horizontal" fillspritepad="true" fill="0" color="[lightGrey]" />
+								<sprite name="bindSensMark3L" depth="4" pos="0,-461" width="4" height="40" sprite="menu_empty" type="sliced" color="228,18,21,255" fillcenter="true" />
+								<labeledbutton name="bindSensMinus3L" pos="345,-463" width="55" height="36" font_size="26" caption="-" />
+								<labeledbutton name="bindSensValue3L" pos="405,-463" width="100" height="36" font_size="22" />
+								<labeledbutton name="bindSensPlus3L" pos="510,-463" width="55" height="36" font_size="26" caption="+" />
+								<sprite name="bindSensBg3R" depth="2" pos="590,-466" width="330" height="30" sprite="menu_empty" type="sliced" color="40,40,40,255" fillcenter="true" />
+								<sprite name="bindSensFill3R" depth="3" pos="590,-466" width="330" height="30" sprite="menu_empty" type="filled" filldirection="horizontal" fillspritepad="true" fill="0" color="[lightGrey]" />
+								<sprite name="bindSensMark3R" depth="4" pos="590,-461" width="4" height="40" sprite="menu_empty" type="sliced" color="228,18,21,255" fillcenter="true" />
+								<labeledbutton name="bindSensMinus3R" pos="935,-463" width="55" height="36" font_size="26" caption="-" />
+								<labeledbutton name="bindSensValue3R" pos="995,-463" width="100" height="36" font_size="22" />
+								<labeledbutton name="bindSensPlus3R" pos="1100,-463" width="55" height="36" font_size="26" caption="+" />
+								<label name="bindSensHint" pos="0,-560" width="1150" height="80" font_size="22" justify="left" pivot="left" color="[lightGrey]" text_key="xuiSensHint" />
+								<label name="bindSensStatus" pos="0,-620" width="1150" height="30" font_size="24" justify="left" pivot="left" color="255,255,0,255" />
+								</rect>
+								<!-- END bindSens -->
 							</rect>
 						</rect>
-						<!-- END UI / Shards -->
+						<!-- END Controllers -->
 
 
 						<!-- ═══════════════════════════════════════════════════════
-						     TAB 6 — ADVANCED
+						     TAB 7 — ADVANCED
 						     Dynamic object quality tuning, biome particle tweaks,
 						     and experimental toggles.
 						     ═══════════════════════════════════════════════════════ -->
@@ -342,8 +535,10 @@
 												value_min="-5.0" value_max="5.0" value_increment="0.1" format_string="0.0" />
 										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="LockVRUnfriendlyOptions"
 												type="ComboBoxBool" localization_prefix="xuiComboYesNo" />
+										<!-- [UPS-WIP] experimental upscaler rows moved to the Debug tab (ups-port-1129: testers only until proven) -->
 										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="CompanionCube"
 												type="ComboBoxBool" localization_prefix="xuiComboYesNo" />
+										<vr_options_button name="btnResetShards" caption_key="btnResetShards" tooltip_key="btnResetShardsTooltip" />
 
 									</grid>
 								</scrollview>
@@ -353,7 +548,7 @@
 
 
 						<!-- ═══════════════════════════════════════════════════════
-						     TAB 7 — DEBUG
+						     TAB 8 — DEBUG
 						     Debug toggles, float knobs, and hidden easter eggs.
 						     ═══════════════════════════════════════════════════════ -->
 						<rect controller="TabSelectorTab" tab_key="xui7DVRDebugSettings">
@@ -365,24 +560,50 @@
 									<grid pos="8,-20" cols="1" cell_width="1150" cell_height="45"
 											repeat_content="false" arrangement="horizontal">
 
+										<!-- Debug + Creative toggle and the F6 entity spawner, side by side. Both go through the game's own
+										     console / F6 paths, so the game (or the server) decides whether they are allowed. -->
+										<rect name="debugCreativeRow" width="1150" height="45">
+											<vr_options_button name="btnDebugCreative" row_width="330" caption_key="btnDebugCreative" tooltip_key="btnDebugCreativeTooltip" />
+											<vr_options_button name="btnSpawnEntity" pos="340,0" row_width="330" caption_key="btnSpawnEntity" tooltip_key="btnSpawnEntityTooltip" />
+											<label name="lblDebugCreativeStatus" pos="680,-1" width="470" height="45"
+													font_size="24" justify="left" overflow="ShrinkContent" text="" />
+										</rect>
 										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="VR_DEBUG_ON"
 												type="ComboBoxBool" localization_prefix="xuiComboYesNo" />
 										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="ShowVRLogOverlayOnDebug"
 												type="ComboBoxBool" localization_prefix="xuiComboYesNo" />
 										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="ShowVRVelocityOverlayOnDebug"
 												type="ComboBoxBool" localization_prefix="xuiComboYesNo" />
-										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="DebugFloat1"
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="VRScreenshots"
+												type="ComboBoxBool" localization_prefix="xuiComboOnOff" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="VRScreenshotControllerCombo"
+												type="ComboBoxBool" localization_prefix="xuiComboOnOff" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="PalmSnapOverlay"
+												type="ComboBoxBool" localization_prefix="xuiComboOnOff" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="ADSGlowBrightness"
 												type="ComboBoxFloat"
-												value_min="-1.0" value_max="1.0" value_increment="0.01" format_string="0.00" />
-										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="DebugFloat2"
+												value_min="0" value_max="1" value_increment="0.01" format_string="0%" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="ADSGlowWidth"
 												type="ComboBoxFloat"
-												value_min="0.5" value_max="10.0" value_increment="0.01" format_string="0.00" />
-										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="DebugFloat3"
+												value_min="0.02" value_max="1.5" value_increment="0.01" format_string="0.00 'deg'" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="ADSHaloStrength"
 												type="ComboBoxFloat"
-												value_min="0.5" value_max="10.0" value_increment="0.01" format_string="0.00" />
-										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="DebugFloat4"
+												value_min="0" value_max="1" value_increment="0.05" format_string="0%" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="ADSParticleDensity"
 												type="ComboBoxFloat"
-												value_min="0.0" value_max="20.0" value_increment="0.1" format_string="0.0" />
+												value_min="0" value_max="96" value_increment="1" format_string="0 '/m'" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="ADSParticleBrightness"
+												type="ComboBoxFloat"
+												value_min="0" value_max="1" value_increment="0.01" format_string="0%" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="ADSParticleSize"
+												type="ComboBoxFloat"
+												value_min="0.001" value_max="0.02" value_increment="0.001" format_string="0.000 'm'" />
+										<!-- The old UI: only for finding problems. UI Mode only matters while SuperShards are off. -->
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="UseSuperShards"
+												type="ComboBoxBool" localization_prefix="xuiComboYesNo" />
+										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="UIMode"
+												type="ComboBoxList`1[System.String]"
+												values="Float, Wrist, Both, Mixed, Mixed (District Zero), Mixed (Darkness Falls), Mixed (War3zuk), Mixed (Asia Mod), Mixed (Afterlife), None" />
 										<vr_options_combo name_localization_prefix="xuiOptionsControls" name="BitcoinMiner"
 												type="ComboBoxList`1[System.String]"
 												values="Yes, On, Enabled" />
@@ -394,22 +615,6 @@
 							</rect>
 						</rect>
 						<!-- END Debug -->
-
-
-						<!-- ═══════════════════════════════════════════════════════
-						     TAB 8 — CONTROLLER MAP
-						     Static image showing the default controller layout.
-						     ═══════════════════════════════════════════════════════ -->
-						<rect controller="TabSelectorTab" tab_key="xui7DVRControllerMap">
-							<texture name="ControllerMap" texture="@modfolder:/Config/Images/Headset1.jpg" />
-							<label style="header.name" name="lblDefaultNote"
-									pos="180,-6" width="1000" color="255,255,0,255"
-									text="Default Controls — does not update if you remap SteamVR bindings" />
-							<label style="header.name" name="lblRightStickNote"
-									pos="550,-500" width="1000" color="255,0,0,255"
-									text="Hold Right Stick for ammo and shape selection" />
-						</rect>
-						<!-- END Controller Map -->
 
 
 						<!-- ═══════════════════════════════════════════════════════

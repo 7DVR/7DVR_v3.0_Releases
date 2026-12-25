@@ -1,0 +1,178 @@
+Action,Set,Event,Expr,ValueSource,ClickMaxMs,HeldDefaultMs,Deadzone,Threshold,Hysteresis,Notes
+# Steam Frame controllers (7DVR's Frame interaction profile; device 'Steam Frame Controller OpenXR').,,,,,,,,,,
+#   Frame layout: bumpers = previous / next slot; left trigger or right grip = secondary; each face button and d-pad direction has its own action.,,,,,,,,,,
+#   Frame-only feature names (use with :Bool): FaceButtonTop FaceButtonOutside FaceButtonBottom FaceButtonInside (+Touch),,,,,,,,,,
+#   ShoulderButton ShoulderButtonTouch ViewButton SystemButton GripButtonTouch TriggerTouch Primary2DAxisTouch. Check the log's device feature list.,,,,,,,,,,
+# ============================================================,,,,,,,,,,
+# OpenXR Control Bindings CSV - Instructions,,,,,,,,,,
+# ============================================================,,,,,,,,,,
+# Blank lines and any line whose Action column starts with '#' are ignored.,,,,,,,,,,
+# Expr NONE = deliberately not assigned. Remaps made in the 7DVR Bindings tab are saved to this file's .user.csv twin,,,,,,,,,,
+#   (which replaces the rows of the actions it lists); this file itself is never changed by the game.,,,,,,,,,,
+#,,,,,,,,,,
+# Columns:,,,,,,,,,,
+#   Action        - name of the action reported via OnAction, or 'CUSTOM: <key combo>' (see below).,,,,,,,,,
+#   Set           - action-set name; only bindings whose Set is enabled (via EnableSet) are evaluated.,,,,,,,,,,
+#   Event         - Down | Up | Click | Hold - which transition of Expr fires the action event.,,,,,,,,,,
+#   Expr          - one or more terms joined by '&' (AND). Term format: SIDE.CONTROL[.STATE],,,,,,,,,,
+#                     SIDE = L or R.,,,,,,,,,,
+#                     CONTROL = Trigger, Grip, PrimaryButton, SecondaryButton, Menu, Stick, StickClick, StickTouch,,,
+#                               or <FeatureName>:<Kind> to reference any OpenXR device feature by name (see below).,,,,,,,,,,
+#                     STATE (optional) = Pressed (default) | Down | Up | Held[:ms] |,,,,,,,,,,
+#                                        Value>=f | Value<=f | X>=f | X<=f | Y>=f | Y<=f | Z>=f | Z<=f | Mag>=f | Mag<=f,,,,,,,,,,
+#,,,,,,,,,,
+# Generic feature references (<FeatureName>:<Kind>):,,,,,,,,,,
+#   Lets a term reference ANY OpenXR device feature reported for the device - not just the,,,,,,,,,,
+#   built-in CONTROL names above. Use this for hardware-specific features (e.g. Valve Index's,,,,,,,,,,
+#   GripForce). Run the game once with the controller connected and check the log for,,,,,,,,,,
+#   'device feature(s)' entries to find the exact FeatureName and its type.,,,,,,,,,,
+#     FeatureName - the literal name reported in the log (e.g. GripForce).,,,,,,,,,,
+#     Kind        - Bool | Axis1D | Axis2D | Axis3D - matches the feature's reported type,,,,,,,,,,
+#                   (bool -> Bool, float -> Axis1D, Vector2 -> Axis2D, Vector3 -> Axis3D).,,,,,,,
+#   Examples:,,,,,,,,,,
+#     R.GripForce:Axis1D.Value>=0.5      -> true while GripForce is at least 0.5,,,,,,,,,,
+#     R.GripForce:Axis1D                 -> Pressed/Down/Up/Held using the row's Threshold column,,,,,,,,,,
+#   Notes:,,,,,,,,,,
+#     - For Axis1D features, Pressed/Down/Up/Held REQUIRE the Threshold column to be set,,,,,,,,,
+#       (there's no sensible default for an arbitrary feature's range). Value>=/Value<= do not.,,,,,,,,,,
+#     - Axis3D features support only X/Y/Z/Mag comparators and Pressed (non-zero); no Down/Up/Held.,,,,,,,,,,
+#   ValueSource   - optional SIDE.CONTROL whose live value (Vector2 or float) is reported with the action.,,,,,,,,,,
+#   ClickMaxMs / HeldDefaultMs / Deadzone / Threshold / Hysteresis - optional overrides; blank = use defaults.,,,,,,,,,,
+#   Notes         - free-text, ignored by the parser.,,,,,,,,,
+#,,,,,,,,,,
+# CUSTOM actions:,,,,,,,,,,
+#   Set Action to 'CUSTOM: <key>' or 'CUSTOM: <key> + <key> + ...' to hold a keyboard key or key,,,,,,,,,,
+#   combo down for as long as Expr is true. Examples:,,,,,,,,,,
+#     CUSTOM: y                       -> holds the Y key,,,,,,,,,,
+#     CUSTOM: y + t                   -> holds Y and T together,,,,,,,,,,
+#     CUSTOM: CTRL + t                -> holds Ctrl+T,,,,,,,,,,
+#     CUSTOM: CTRL + ALT + LSHIFT + t -> holds Ctrl+Alt+LeftShift+T,,,,,,,,,,
+#   Recognized modifier names: CTRL/LCTRL/RCTRL, ALT/LALT/RALT, SHIFT/LSHIFT/RSHIFT. Single letters/digits,,,,,,,,
+#   map to that key; other names fall back to standard key names (SPACE, TAB, RETURN, ESCAPE, F1-F12, etc.).,,,,,
+#,,,,,,,,,,
+# This file is loaded automatically based on the detected controller type:,,,,,,,,,,
+#   'OpenXR Control Bindings - Quest.csv' (also the default fallback for unrecognized controllers),,,,,,,,,,
+#   'OpenXR Control Bindings - Index.csv',,,,,,,,,,
+# ============================================================,,,,,,,,,,
+# === Gameplay (from /actions/Main) ===,, , , , , , , ,,
+Move,Gameplay,Hold,L.Stick.Mag>=0.15,L.Stick,, ,0.15,,,
+SmoothTurn,Gameplay,Hold,R.Stick.Mag>=0.15,R.Stick,, ,0.15,,,
+,,,,,,,,,,
+Primary,Gameplay_Grips&Triggers,Down,R.Trigger.Pressed,,,,,0.25,,
+Secondary,Gameplay_Grips&Triggers,Down,L.Trigger.Pressed,,,,,0.25,,Frame: left trigger
+Secondary,Gameplay_Grips&Triggers,Down,R.Grip.Pressed,,,,,0.25,,Frame: right grip does the same
+,,,,,,,,,,
+Jump,Gameplay,Down,R.PrimaryButton.Pressed,,,,,,,
+Interact,Gameplay,Down,R.FaceButtonTop:Bool.Pressed,,,,,,,Frame: Y (right top face button)
+,,,,,,,,,,
+Inventory,Gameplay,Down,L.FaceButtonTop:Bool.Pressed,,,,,,,Frame: d-pad up
+Menu,Gameplay,Down,L.Menu.Pressed,,,,,,,Frame: left View button
+,,,,,,,,,,
+Reload,Gameplay,Down,R.SecondaryButton.Pressed,,,,,,,Frame: X (right inside face button)
+Run,Gameplay,Down,L.StickClick.Pressed,,,,,,,
+,,,,,,,,,,
+NextSlot,Gameplay_Grips&Triggers,Down,R.ShoulderButton:Bool.Pressed,,,,,,,Frame: right bumper
+PreviousSlot,Gameplay_Grips&Triggers,Down,L.ShoulderButton:Bool.Pressed,,,,,,,Frame: left bumper (also holds Shift in menus = quick move)
+,,,,,,,,,,
+SnapTurnLeft,Gameplay,Down,R.Stick.X<=-0.5,,,,,,,
+SnapTurnRight,Gameplay,Down,R.Stick.X>=0.5,,,,,,,
+Map,Gameplay,Down,R.Menu.Pressed,,,,,,,Frame: right Menu button
+Crouch,Gameplay,Down,R.FaceButtonOutside:Bool.Pressed,,,,,,,Frame: B (right outside face button)
+,,,,,,,,,,
+Flashlight,Gameplay_Grips&Triggers,Down,R.Grip.Held:1 & R.StickClick.Pressed,, ,,,,,
+HonkHorn,Gameplay_Grips&Triggers,Down,L.Grip.Held:1 & L.StickClick.Pressed,, ,,,,,
+QuickMove,Gameplay_Grips&Triggers,Down,L.ShoulderButton:Bool.Held:1 & R.PrimaryButton.Pressed,,,,,,,Menus only: shift click on the laser target (quick move)
+StashContainer,Gameplay_Grips&Triggers,Down,L.ShoulderButton:Bool.Held:1 & L.Trigger.Held:1 & R.PrimaryButton.Pressed,,,,,0.25,,Menus only: stash into the open container (backpack Move/Fill/Smart)
+Recalibrate,Gameplay_Grips&Triggers,Down,L.StickClick.Held:2000 & R.StickClick.Held:2000,,,,,,,
+,,,,,,,,,,
+# Hotkeys = the gamepad layout (Action Hotkey 1-4 = d-pad left / right / up / down) with the left bumper held; menus only,,,,,,,,,,
+Hotkey1_A,Gameplay_Grips&Triggers,Down,L.ShoulderButton:Bool.Held:1 & L.FaceButtonOutside:Bool.Pressed,,,,,,,Frame: left bumper + d-pad left
+Hotkey2_S,Gameplay_Grips&Triggers,Down,L.ShoulderButton:Bool.Held:1 & L.SecondaryButton.Pressed,,,,,,,Frame: left bumper + d-pad right
+Hotkey3_W,Gameplay_Grips&Triggers,Down,L.ShoulderButton:Bool.Held:1 & L.FaceButtonTop:Bool.Pressed,,,,,,,Frame: left bumper + d-pad up
+Hotkey4_D,Gameplay_Grips&Triggers,Down,L.ShoulderButton:Bool.Held:1 & L.PrimaryButton.Pressed,,,,,,,Frame: left bumper + d-pad down
+,,,,,,,,,,
+# Optional Controls (not assigned),,,,,,,,,,
+PushToTalk,Gameplay,Hold,L.SecondaryButton.Pressed,,,,,,,Frame: d-pad right
+ToggleKeyboard,Gameplay,Down,NONE,,,,,,,Not assigned (NONE)
+,,,,,,,,,,
+# Vanilla inputs with no default VR binding (assign them in the 7DVR Bindings tab),,,,,,,,,,
+QuickSwap,Gameplay,Down,L.FaceButtonOutside:Bool.Pressed,,,,,,,Frame: d-pad left - vanilla Swap: quick swap to the previous held item
+QuickMenu,Gameplay,Down,L.PrimaryButton.Pressed,,,,,,,Frame: d-pad down - vanilla Quick Menu
+Scoreboard,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Scoreboard (player list)
+DropItem,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Drop (held item)
+CharacterWindow,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Character window
+SkillsWindow,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Skills window
+QuestsWindow,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Quests window
+ChallengesWindow,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Challenges window
+Chat,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Chat
+CreativeMenu,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Creative menu (needs creative mode)
+ToolbeltPagePrev,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla toolbelt page back
+ToolbeltPageNext,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla toolbelt page forward
+ToggleHUD,Gameplay,Down,NONE,,,,,,,Not assigned (NONE) - vanilla Switch HUD (hide or show the HUD)
+,,,,,,,,,,
+# === Southpaw (from /actions/SouthpawMain) ===,, , , , ,, , ,,
+Move,Southpaw,Hold,R.Stick.Mag>=0.15,R.Stick,,,0.15,,,
+SmoothTurn,Southpaw,Hold,L.Stick.Mag>=0.15,L.Stick,,,0.15,,,
+,,,,,,,,,,
+Primary,Southpaw_Grips&Triggers,Down,L.Trigger.Pressed,,,,,0.25,,
+Secondary,Southpaw_Grips&Triggers,Down,R.Trigger.Pressed,,,,,0.25,,
+Secondary,Southpaw_Grips&Triggers,Down,L.Grip.Pressed,,,,,0.25,,
+,,,,,,,,,,
+Jump,Southpaw,Down,L.PrimaryButton.Pressed,,,,,,,
+Interact,Southpaw,Down,L.FaceButtonTop:Bool.Pressed,,,,,,,
+,,,,,,,,,,
+Inventory,Southpaw,Down,R.FaceButtonTop:Bool.Pressed,,,,,,,
+Menu,Southpaw,Down,R.Menu.Pressed,,,,,,,
+,,,,,,,,,,
+Reload,Southpaw,Down,L.SecondaryButton.Pressed,,,,,,,
+Run,Southpaw,Down,R.StickClick.Pressed,,,,,,,
+,,,,,,,,,,
+PreviousSlot,Southpaw_Grips&Triggers,Down,R.ShoulderButton:Bool.Pressed,,,,,,,
+NextSlot,Southpaw_Grips&Triggers,Down,L.ShoulderButton:Bool.Pressed,,,,,,,
+,,,,,,,,,,
+SnapTurnLeft,Southpaw,Down,L.Stick.X<=-0.5,,,,,,,
+SnapTurnRight,Southpaw,Down,L.Stick.X>=0.5,,,,,,,
+Map,Southpaw,Down,L.Menu.Pressed,,,,,,,
+Crouch,Southpaw,Down,L.FaceButtonOutside:Bool.Pressed,,,,,,,
+,,,,,,,,,,
+Flashlight,Southpaw_Grips&Triggers,Down,L.Grip.Held:1 & L.StickClick.Pressed,, ,,,,,
+HonkHorn,Southpaw_Grips&Triggers,Down,R.Grip.Held:1 & R.StickClick.Pressed,, ,,,,,
+QuickMove,Southpaw_Grips&Triggers,Down,R.ShoulderButton:Bool.Held:1 & L.PrimaryButton.Pressed,,,,,,,
+StashContainer,Southpaw_Grips&Triggers,Down,R.ShoulderButton:Bool.Held:1 & R.Trigger.Held:1 & L.PrimaryButton.Pressed,,,,,0.25,,
+Recalibrate,Southpaw_Grips&Triggers,Down,L.StickClick.Held:2000 & R.StickClick.Held:2000,,,,,,,
+,,,,,,,,,,
+# Hotkeys: right bumper + right face buttons (mirrors the d-pad rows above like Inventory etc.),,,,,,,,,,
+Hotkey1_A,Southpaw_Grips&Triggers,Down,R.ShoulderButton:Bool.Held:1 & R.FaceButtonOutside:Bool.Pressed,,,,,,,
+Hotkey2_S,Southpaw_Grips&Triggers,Down,R.ShoulderButton:Bool.Held:1 & R.SecondaryButton.Pressed,,,,,,,
+Hotkey3_W,Southpaw_Grips&Triggers,Down,R.ShoulderButton:Bool.Held:1 & R.FaceButtonTop:Bool.Pressed,,,,,,,
+Hotkey4_D,Southpaw_Grips&Triggers,Down,R.ShoulderButton:Bool.Held:1 & R.PrimaryButton.Pressed,,,,,,,
+,,,,,,,,,,
+# Optional Controls (not assigned),,,,,,,,,,
+PushToTalk,Southpaw,Hold,R.SecondaryButton.Pressed,,,,,,,
+ToggleKeyboard,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+,,,,,,,,,,
+QuickSwap,Southpaw,Down,R.FaceButtonOutside:Bool.Pressed,,,,,,,
+QuickMenu,Southpaw,Down,R.PrimaryButton.Pressed,,,,,,,
+Scoreboard,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+DropItem,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+CharacterWindow,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+SkillsWindow,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+QuestsWindow,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+ChallengesWindow,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+Chat,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+CreativeMenu,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+ToolbeltPagePrev,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+ToolbeltPageNext,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+ToggleHUD,Southpaw,Down,NONE,,,,,,,Not assigned (NONE)
+,,,,,,,,,,
+# === Default (from /actions/default) ===,, , , , ,, , ,,
+InteractUILeftClick_LeftController,Default,Down,L.Trigger.Pressed,,,,,0.25,,
+InteractUILeftClick_LeftController,Default,Down,L.PrimaryButton.Pressed,,,,,,,
+InteractUIRightClick_LeftController,Default,Down,L.Grip.Pressed,,,,,0.25,,
+InteractUILeftClick_RightController,Default,Down,R.Trigger.Pressed,,,,,0.25,,
+InteractUILeftClick_RightController,Default,Down,R.PrimaryButton.Pressed,,,,,,,
+InteractUIRightClick_RightController,Default,Down,R.Grip.Pressed,,,,,0.25,,
+,,,,,,,,,,
+# Debug,,,,,,,,,,
+ToggleVRDebug,Default,Down,L.Grip.Held:1 & R.Grip.Held:1 & L.Trigger.Held:1 & R.Trigger.Held:1 & R.PrimaryButton.Pressed,,,,,,,Used for development debug purposes or for advanced item calibrations
+VRDebugVariable,Default,Down,L.Grip.Held:1 & R.Grip.Held:1 & L.Trigger.Held:1 & R.Trigger.Held:1 & R.SecondaryButton.Pressed,,,,,,,Used development debug purposes
